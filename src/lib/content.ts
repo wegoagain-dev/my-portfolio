@@ -11,6 +11,12 @@ export async function getPosts(): Promise<CollectionEntry<"blog">[]> {
     .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
 }
 
+export async function getProjects(): Promise<CollectionEntry<"projects">[]> {
+  const time = ({ data }: CollectionEntry<"projects">) =>
+    data.startDate?.getTime() ?? 0
+  return (await getCollection("projects")).sort((a, b) => time(b) - time(a))
+}
+
 export async function getSubposts(): Promise<
   Map<string, CollectionEntry<"blog">[]>
 > {
