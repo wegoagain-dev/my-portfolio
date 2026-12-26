@@ -1,10 +1,15 @@
 ---
+import ArrowLeft from "@/assets/icons/arrow-left.svg"
+import ArrowRight from "@/assets/icons/arrow-right.svg"
 import type { ImageMetadata } from "astro"
 import { getImage, Image } from "astro:assets"
 
 type Props = { photos: { image: ImageMetadata; alt: string }[] }
 
 const { photos } = Astro.props
+
+// Fewer columns while there are few photos, so the page never looks half empty
+const columns = Math.min(4, Math.ceil(photos.length / 2))
 
 const full = await Promise.all(
   photos.map(({ image }) =>
@@ -17,7 +22,10 @@ const full = await Promise.all(
 )
 ---
 
-<photo-gallery>
+<photo-gallery style={`--columns: ${columns}`}>
+  <a href="/" aria-label="Back to home" data-float="start"><ArrowLeft /></a>
+  <h1 data-float="title">Photos</h1>
+
   <ul>
     {photos.map(({ image, alt }, i) => (
       <li>
@@ -31,8 +39,8 @@ const full = await Promise.all(
             src={image}
             alt={alt}
             widths={[400, 800, 1200]}
-            sizes="(width < 40rem) 100vw, 50vw"
-            loading={i < 4 ? "eager" : "lazy"}
+            sizes={`(width < 40rem) 100vw, (width < 64rem) 50vw, ${Math.ceil(100 / columns)}vw`}
+            loading={i < 8 ? "eager" : "lazy"}
           />
         </button>
       </li>
@@ -41,10 +49,18 @@ const full = await Promise.all(
 
   <dialog data-photo-viewer aria-label="Photo viewer">
     <img alt="" decoding="async">
-    <p></p>
+    <p data-float="title"></p>
     <form method="dialog">
-      <button type="submit">Close</button>
+      <button type="submit" aria-label="Close" data-float="start">
+        <ArrowLeft />
+      </button>
     </form>
+    <button type="button" aria-label="Previous photo" data-float="prev">
+      <ArrowLeft />
+    </button>
+    <button type="button" aria-label="Next photo" data-float="next">
+      <ArrowRight />
+    </button>
   </dialog>
 </photo-gallery>
 
@@ -80,6 +96,13 @@ const full = await Promise.all(
       if (event.target === dialog) dialog.close()
     })
 
+    dialog
+      .querySelector("[data-float='prev']")
+      ?.addEventListener("click", () => show(current - 1))
+    dialog
+      .querySelector("[data-float='next']")
+      ?.addEventListener("click", () => show(current + 1))
+
     dialog.addEventListener("keydown", (event) => {
       if (event.key === "ArrowRight") show(current + 1)
       if (event.key === "ArrowLeft") show(current - 1)
@@ -92,27 +115,99 @@ const full = await Promise.all(
 <style>
   photo-gallery {
     display: block;
+    --edge: clamp(0.75rem, 2vw, 1.25rem);
   }
 
   ul {
-    columns: 2 16rem;
-    column-gap: var(--space-s);
+    columns: var(--columns);
+    column-gap: 3px;
+
+    @media (width < 64rem) {
+      columns: min(2, var(--columns));
+    }
+
+    @media (width < 40rem) {
+      columns: 1;
+    }
 
     li {
       break-inside: avoid;
-      margin-block-end: var(--space-s);
+      padding-block-end: 3px;
     }
-  }
 
-  ul button {
-    display: block;
-    inline-size: 100%;
-    cursor: zoom-in;
+    button {
+      display: block;
+      inline-size: 100%;
+      cursor: zoom-in;
+
+      &:focus-visible {
+        outline-offset: -4px;
+      }
+    }
 
     :global(img) {
+      display: block;
       inline-size: 100%;
       block-size: auto;
     }
+  }
+
+  /* Always dark glass, because it sits on top of photos in both themes */
+  [data-float] {
+    position: fixed;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    block-size: 2.75rem;
+    min-inline-size: 2.75rem;
+    font-size: var(--step--1);
+    font-weight: 500;
+    color: #fff;
+    background-color: rgb(20 20 30 / 0.55);
+    border: 1px solid rgb(255 255 255 / 0.15);
+    border-radius: var(--radius-full);
+    backdrop-filter: blur(var(--blur-md));
+
+    :global(svg) {
+      inline-size: 1.25rem;
+      block-size: 1.25rem;
+    }
+  }
+
+  :is(a, button)[data-float] {
+    cursor: pointer;
+
+    &:hover {
+      background-color: rgb(20 20 30 / 0.85);
+    }
+  }
+
+  [data-float="start"] {
+    inset-block-start: var(--edge);
+    inset-inline-start: var(--edge);
+  }
+
+  [data-float="title"] {
+    inset-block-start: var(--edge);
+    inset-inline: 0;
+    inline-size: fit-content;
+    max-inline-size: calc(100% - 2 * (var(--edge) + 3.25rem));
+    margin-inline: auto;
+    padding-inline: var(--space-m);
+  }
+
+  [data-float="prev"],
+  [data-float="next"] {
+    inset-block: 0;
+    margin-block: auto;
+  }
+
+  [data-float="prev"] {
+    inset-inline-start: var(--edge);
+  }
+
+  [data-float="next"] {
+    inset-inline-end: var(--edge);
   }
 
   dialog {
@@ -120,48 +215,26 @@ const full = await Promise.all(
     max-inline-size: 100%;
     block-size: 100%;
     max-block-size: 100%;
-    padding: var(--space-m);
+    padding: 0;
     background: transparent;
-    color: var(--foreground);
 
     &[open] {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: var(--space-xs);
+      display: grid;
+      place-items: center;
     }
 
     &::backdrop {
-      background-color: color-mix(in oklab, var(--background) 90%, transparent);
-      backdrop-filter: blur(var(--blur-sm));
-    }
-
-    img {
-      max-inline-size: min(100%, 75rem);
-      max-block-size: calc(100svh - 7rem);
-      object-fit: contain;
-    }
-
-    p {
-      font-size: var(--step--1);
-      color: var(--muted-foreground);
+      background-color: rgb(0 0 0 / 0.92);
     }
 
     form {
-      position: absolute;
-      inset-block-start: var(--space-s);
-      inset-inline-end: var(--space-s);
+      display: contents;
+    }
 
-      button {
-        font-size: var(--step--1);
-        color: var(--muted-foreground);
-        cursor: pointer;
-
-        &:hover {
-          color: var(--foreground);
-        }
-      }
+    img {
+      max-inline-size: 100%;
+      max-block-size: 100svh;
+      object-fit: contain;
     }
   }
 </style>

@@ -26,17 +26,7 @@ const photos = Object.entries(modules)
   })
 ---
 
-<Layout>
+<Layout fullBleed>
   <MetaPage slot="head" title="Photos" description="My thoughts in images." />
-  {photos.length > 0 ? (
-    <PhotoGallery photos={photos} />
-  ) : (
-    <p>Photos coming soon.</p>
-  )}
+  <PhotoGallery photos={photos} />
 </Layout>
-
-<style>
-  p {
-    color: var(--muted-foreground);
-  }
-</style>

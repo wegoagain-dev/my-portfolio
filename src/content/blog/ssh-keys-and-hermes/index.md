@@ -2,6 +2,7 @@
 title: "How I connect to my AI agent with SSH keys"
 description: "My phone suddenly couldn't sign in to my homelab. The fix was SSH keys, so here's how they actually work and how I use them to reach Hermes."
 date: 2026-11-13
+image: ./banner.png
 authors:
   - tawfiq
 tags:

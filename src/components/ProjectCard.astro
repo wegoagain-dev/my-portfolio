@@ -12,7 +12,7 @@ const { name, description, link, tags, image, startDate, endDate } =
 ---
 
 <li>
-  {image && (
+  {image && link && (
       <a
         href={link}
         target="_blank"
@@ -24,7 +24,11 @@ const { name, description, link, tags, image, startDate, endDate } =
       </a>
     )}
   <entry-info>
-    <a href={link} target="_blank" rel="noopener noreferrer">{name}</a>
+    {link ? (
+      <a href={link} target="_blank" rel="noopener noreferrer">{name}</a>
+    ) : (
+      <strong>{name}</strong>
+    )}
     <entry-meta>
       {startDate && (
           <project-dates>
@@ -41,10 +45,12 @@ const { name, description, link, tags, image, startDate, endDate } =
             )}
           </project-dates>
         )}
-      <project-link>
-        <ExternalIcon aria-hidden="true" />
-        {new URL(link).hostname}
-      </project-link>
+      {link && (
+          <project-link>
+            <ExternalIcon aria-hidden="true" />
+            {new URL(link).hostname}
+          </project-link>
+        )}
     </entry-meta>
     <p>{description}</p>
     {tags && tags.length > 0 && (
@@ -77,7 +83,8 @@ const { name, description, link, tags, image, startDate, endDate } =
       display: flex;
       flex-direction: column;
 
-      > a {
+      > a,
+      > strong {
         font-size: var(--step-1);
         line-height: calc(var(--leading-offset) + 1em);
         font-weight: var(--font-weight-medium);

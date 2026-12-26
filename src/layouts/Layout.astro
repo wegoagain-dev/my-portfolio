@@ -20,9 +20,13 @@ import MetaHead from "@/components/MetaHead.astro"
 import Sidebar from "@/components/Sidebar.astro"
 import { SITE } from "@/consts"
 
-type Props = { crumbs?: { label: string; href: string }[] }
+type Props = {
+  crumbs?: { label: string; href: string }[]
+  /** Skip the sidebar and footer so the page can fill the window. */
+  fullBleed?: boolean
+}
 
-const { crumbs } = Astro.props
+const { crumbs, fullBleed } = Astro.props
 ---
 
 <html lang={SITE.locale} dir={SITE.dir}>
@@ -30,22 +34,26 @@ const { crumbs } = Astro.props
     <slot name="head" />
   </MetaHead>
   <body>
-    <page-grid>
-      <page-header>
-        <page-nav>
-          <Sidebar crumbs={crumbs}
-            ><slot name="actions" slot="actions" /></Sidebar
-          >
-        </page-nav>
-        {Astro.slots.has("toc") && (
-            <page-toc><slot name="toc" /></page-toc>
-          )}
-      </page-header>
-      <page-content>
-        <main><slot /></main>
-        <page-footer><Footer /></page-footer>
-      </page-content>
-    </page-grid>
+    {fullBleed ? (
+      <main><slot /></main>
+    ) : (
+      <page-grid>
+        <page-header>
+          <page-nav>
+            <Sidebar crumbs={crumbs}
+              ><slot name="actions" slot="actions" /></Sidebar
+            >
+          </page-nav>
+          {Astro.slots.has("toc") && (
+              <page-toc><slot name="toc" /></page-toc>
+            )}
+        </page-header>
+        <page-content>
+          <main><slot /></main>
+          <page-footer><Footer /></page-footer>
+        </page-content>
+      </page-grid>
+    )}
   </body>
 </html>
 

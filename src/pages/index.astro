@@ -1,42 +1,178 @@
 ---
 import MetaPage from "@/components/MetaPage.astro"
 import Layout from "@/layouts/Layout.astro"
+import { getPosts, getProjects } from "@/lib/content"
+import { formatDate } from "@/lib/utils"
+
+const NOW = [
+  { label: "At work", text: "Entra ID, Intune and endpoint security" },
+  { label: "Studying", text: "SC-300 now, AZ-104 next" },
+  { label: "At home", text: "Working on my Kubernetes homelab" },
+]
+
+const posts = (await getPosts()).slice(0, 3)
+const projects = (await getProjects()).slice(0, 4)
 ---
 
 <Layout>
   <MetaPage slot="head" />
-  <intro-section>
-    <h1>Hey, I'm Tawfiq.</h1>
-    <prose-content>
+  <home-page>
+    <header>
+      <h1>Hey, I'm Tawfiq.</h1>
       <p>
-        I'm an IT engineer working with Microsoft identity, devices and Azure,
-        and building towards cloud engineering.
+        I'm an IT engineer working with Microsoft identity and devices, and
+        building towards cloud. This is where I write down what I learn.
       </p>
-      <p>
-        I'm naturally curious and like to keep up with what's happening across
-        the IT world. I'll post whatever's on my mind, and who knows, some of it
-        might be useful to you.
-      </p>
-    </prose-content>
-  </intro-section>
+      <dl>
+        {NOW.map(({ label, text }) => (
+          <div>
+            <dt>{label}</dt>
+            <dd>{text}</dd>
+          </div>
+        ))}
+      </dl>
+    </header>
+
+    <section>
+      <h2>Recent posts <a href="/blog">All posts</a></h2>
+      <ul>
+        {posts.map(({ id, data }) => (
+          <li>
+            <time datetime={data.date.toISOString()}>
+              {formatDate(data.date)}
+            </time>
+            <div>
+              <a href={`/blog/${id}`}>{data.title}</a>
+              <p>{data.description}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section>
+      <h2>Projects <a href="/projects">All projects</a></h2>
+      <ul data-grid>
+        {projects.map(({ data }) => (
+          <li>
+            {data.link ? (
+              <a href={data.link} target="_blank" rel="noopener noreferrer">
+                {data.name}
+              </a>
+            ) : (
+              <strong>{data.name}</strong>
+            )}
+            <p>{data.description}</p>
+            {data.tags && <small>{data.tags.join(", ")}</small>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  </home-page>
 </Layout>
 
 <style>
-  intro-section {
-    display: block;
+  home-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xl);
     font-size: var(--step-0);
+    line-height: calc(var(--leading-offset) + 1em);
     color: var(--muted-foreground);
+  }
 
-    @media (width >= 64rem) {
-      margin-block-start: -0.2em;
+  h1 {
+    font-size: clamp(2.25rem, 1.9rem + 1.6vw, 3.25rem);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    font-weight: 500;
+    color: var(--foreground);
+    margin-block-end: var(--space-s);
+
+    @media (width < 64rem) {
+      margin-block-start: var(--space-m);
+    }
+  }
+
+  header > p {
+    font-size: var(--step-1);
+    line-height: 1.5;
+    max-inline-size: 36rem;
+  }
+
+  dl {
+    display: grid;
+    gap: var(--space-2xs);
+    margin-block-start: var(--space-l);
+
+    div {
+      display: grid;
+      grid-template-columns: 6.5rem 1fr;
+      gap: var(--space-s);
     }
 
-    h1 {
-      font-size: var(--step-2);
-      line-height: calc(var(--leading-offset) + 1em);
+    dt {
+      color: var(--accent-foreground);
+    }
+
+    dd {
+      color: var(--foreground);
+    }
+  }
+
+  h2 {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: var(--step-1);
+    font-weight: 500;
+    color: var(--foreground);
+    padding-block-end: var(--space-2xs);
+    border-block-end: 1px solid var(--border);
+    margin-block-end: var(--space-s);
+
+    a {
+      font-size: var(--step--1);
+      font-weight: var(--font-weight-normal);
+      color: var(--accent-foreground);
+    }
+  }
+
+  ul {
+    display: grid;
+    gap: var(--space-s);
+  }
+
+  li {
+    a,
+    strong {
       font-weight: var(--font-weight-medium);
       color: var(--foreground);
-      margin-block-end: var(--space-xs);
+    }
+
+    &:has(> time) {
+      display: grid;
+      grid-template-columns: 6.5rem 1fr;
+      gap: 0 var(--space-s);
+      align-items: baseline;
+    }
+  }
+
+  time,
+  small {
+    font-size: var(--step--1);
+  }
+
+  @media (width >= 40rem) {
+    [data-grid] {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-m) var(--space-l);
+    }
+  }
+
+  @media (width < 40rem) {
+    li:has(> time) {
+      grid-template-columns: 1fr;
     }
   }
 </style>
